@@ -140,7 +140,7 @@ src/
 ## Endpoints esperados
 
 ```text
-POST   /api/auth/login
+POST   /api/auth/login_recepcion
 GET    /api/empleados
 GET    /api/usuarios
 POST   /api/usuarios

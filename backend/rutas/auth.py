@@ -23,7 +23,7 @@ MENSAJE_CREDENCIALES = "Credenciales inválidas. Verifica tu usuario y contrase�
 CUERPO_MAXIMO_BYTES = 4096
 
 
-@bp.post("/login")
+@bp.post("/login_recepcion")
 def iniciar_sesion():
     if request.content_length and request.content_length > CUERPO_MAXIMO_BYTES:
         return jsonify({"mensaje": "La solicitud supera el tamaño permitido."}), 413

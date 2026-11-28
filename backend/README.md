@@ -107,7 +107,7 @@ volver al modo demo, elimina el archivo `frontend/.env`.
 
 | Método | Ruta | Acceso |
 |---|---|---|
-| POST | `/api/auth/login` | Público |
+| POST | `/api/auth/login_recepcion` | Público |
 | GET | `/api/empleados` | Autenticado |
 | GET/POST | `/api/usuarios` | Administrador |
 | PUT | `/api/usuarios/{id}` | Administrador |

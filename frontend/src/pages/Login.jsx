@@ -85,7 +85,7 @@ export default function Login() {
     <div className="login-page">
       <div className="login-panel">
         <div className="login-marca">
-          <div className="login-marca__texto">
+          <div className="login-marca__texto text-center">
             <p className="login-marca__nombre">Acceza360</p>
             <p className="login-marca__sub">Recepción de visitantes</p>
           </div>

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "react-bootstrap";
+import { QRCodeSVG } from "qrcode.react";
 import { FiCamera, FiPrinter } from "react-icons/fi";
 import { formatearFecha, formatearHora } from "../../utils/fecha";
 import { empresaPorCodigo } from "../../utils/usuarios";
@@ -8,13 +9,12 @@ import GYJButton from "../ui/GYJButton";
 import LogoEmpresa from "../ui/LogoEmpresa";
 
 /**
- * Medidas de la etiqueta térmica (rollo tipo 4" x 30 mm, gap de 3 mm).
- * Se mantienen en milímetros para que la vista previa y la impresión
- * coincidan con el sticker físico.
+ * Medidas de la etiqueta térmica en formato horizontal (rollo de 150 mm ×
+ * 100 mm, 6" × 4"). Se mantienen en milímetros para que la vista previa y la
+ * impresión coincidan con el sticker físico.
  */
-const ANCHO_ETIQUETA_MM = 100;
-const ALTO_ETIQUETA_MM = 30;
-const SEPARACION_ETIQUETAS_MM = 3;
+const ANCHO_ETIQUETA_MM = 150;
+const ALTO_ETIQUETA_MM = 100;
 
 function Campo({ etiqueta, valor }) {
   return (
@@ -34,6 +34,21 @@ function EtiquetaSticker({ visitante, empresaRegistro }) {
     visitante.horaEntrada,
   )}`;
 
+  /**
+   * Contenido del QR: los mismos datos impresos en la etiqueta, en texto
+   * legible para que puedan verificarse al escanearlo.
+   */
+  const contenidoQR = [
+    `Visitante: ${visitante.nombre}`,
+    `Documento: ${visitante.documento || "—"}`,
+    `Área que visita: ${visitante.motivo || "—"}`,
+    `Procedencia: ${visitante.empresa || "—"}`,
+    `Fecha y hora: ${fechaHora}`,
+    `RH: ${visitante.rh || "—"}`,
+    `Tel. emergencia: ${visitante.telefonoEmergencia || "—"}`,
+    `Empresa: ${empresaRegistro}`,
+  ].join("\n");
+
   return (
     <div className="sticker-canvas">
       <div className="sticker-canvas__info">
@@ -52,10 +67,7 @@ function EtiquetaSticker({ visitante, empresaRegistro }) {
         <div className="sticker-canvas__datos">
           <Campo etiqueta="Documento" valor={visitante.documento || "—"} />
           <Campo etiqueta="Área que visita" valor={visitante.motivo || "—"} />
-          <Campo
-            etiqueta="Procedencia"
-            valor={visitante.empresa || "—"}
-          />
+          <Campo etiqueta="Procedencia" valor={visitante.empresa || "—"} />
           <Campo etiqueta="Fecha y hora" valor={fechaHora} />
           <Campo etiqueta="RH" valor={visitante.rh || "—"} />
           <Campo
@@ -65,15 +77,29 @@ function EtiquetaSticker({ visitante, empresaRegistro }) {
         </div>
       </div>
 
-      <div className="sticker-canvas__foto">
-        {visitante.foto ? (
-          <img src={visitante.foto} alt={`Foto de ${visitante.nombre}`} />
-        ) : (
-          <div className="sticker-canvas__foto-vacia">
-            <FiCamera aria-hidden="true" />
-            <span>Sin foto</span>
-          </div>
-        )}
+      <div className="sticker-canvas__lateral">
+        <div className="sticker-canvas__foto">
+          {visitante.foto ? (
+            <img src={visitante.foto} alt={`Foto de ${visitante.nombre}`} />
+          ) : (
+            <div className="sticker-canvas__foto-vacia">
+              <FiCamera aria-hidden="true" />
+              <span>Sin foto</span>
+            </div>
+          )}
+        </div>
+
+        <div className="sticker-canvas__qr">
+          <QRCodeSVG
+            value={contenidoQR}
+            size={256}
+            level="M"
+            marginSize={0}
+            bgColor="#ffffff"
+            fgColor="#000000"
+            title={`Código QR con los datos de ${visitante.nombre}`}
+          />
+        </div>
       </div>
     </div>
   );
@@ -89,13 +115,56 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
    * `@page` no se puede condicionar por selector, así que el tamaño del
    * papel solo se inyecta mientras esta etiqueta está abierta. De este modo
    * la impresión de reportes (A4) sigue usando su propia configuración.
+   *
+   * El bloque `@media print` fija la hoja horizontal en 150 mm × 100 mm
+   * (sin márgenes) para que el navegador no la reemplace por Carta y aísla
+   * únicamente el sticker (`#sticker-container`), evitando cabeceras, pies
+   * de página y cualquier otro elemento de la interfaz.
    */
   useEffect(() => {
     if (!visitante) return undefined;
 
     const estilo = document.createElement("style");
     estilo.dataset.gyjEtiqueta = "true";
-    estilo.textContent = `@page { size: ${ANCHO_ETIQUETA_MM}mm ${ALTO_ETIQUETA_MM}mm; margin: 0; }`;
+    estilo.textContent = `
+      @media print {
+        @page {
+          size: ${ANCHO_ETIQUETA_MM}mm ${ALTO_ETIQUETA_MM}mm;
+          margin: 0;
+        }
+
+        html,
+        body {
+          width: ${ANCHO_ETIQUETA_MM}mm;
+          height: ${ALTO_ETIQUETA_MM}mm;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden;
+          background: #fff !important;
+        }
+
+        /* Oculta todo lo que no pertenezca al sticker. */
+        body * {
+          visibility: hidden;
+        }
+
+        #sticker-container,
+        #sticker-container * {
+          visibility: visible;
+        }
+
+        #sticker-container {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: ${ANCHO_ETIQUETA_MM}mm;
+          height: ${ALTO_ETIQUETA_MM}mm;
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+      }
+    `;
     document.head.appendChild(estilo);
     document.body.classList.add("gyj-etiqueta-print");
 
@@ -132,8 +201,8 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
               Vista previa de la etiqueta
             </Modal.Title>
             <p className="texto-secundario texto-pequeno mb-0">
-              Rollo térmico de {ANCHO_ETIQUETA_MM} × {ALTO_ETIQUETA_MM} mm con{" "}
-              {SEPARACION_ETIQUETAS_MM} mm de separación entre stickers.
+              Rollo térmico de {ANCHO_ETIQUETA_MM} × {ALTO_ETIQUETA_MM} mm
+              (4 × 6 pulgadas).
             </p>
           </div>
         </Modal.Header>
@@ -150,8 +219,8 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
                   Vista previa a tamaño real ({ANCHO_ETIQUETA_MM} ×{" "}
                   {ALTO_ETIQUETA_MM} mm). En el diálogo de impresión elige la
                   impresora térmica, el papel de {ANCHO_ETIQUETA_MM} ×{" "}
-                  {ALTO_ETIQUETA_MM} mm y escala al 100&nbsp;% (sin ajustar a la
-                  página).
+                  {ALTO_ETIQUETA_MM} mm (4 × 6 pulgadas), márgenes «Ninguno» y
+                  escala al 100&nbsp;% (sin ajustar a la página).
                 </p>
               </div>
             </Modal.Body>
@@ -170,12 +239,18 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
 
       {/*
         Copia aislada para imprimir: en pantalla está oculta y en impresión
-        reemplaza a toda la aplicación gracias a las reglas de global.css.
+        reemplaza a toda la aplicación. `#sticker-container` es el único
+        bloque visible en la hoja (reglas en el <style> inyectado y en
+        global.css).
       */}
       {visitante &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="etiqueta-impresion" aria-hidden="true">
+          <div
+            id="sticker-container"
+            className="etiqueta-impresion"
+            aria-hidden="true"
+          >
             <EtiquetaSticker
               visitante={visitante}
               empresaRegistro={empresaRegistro}

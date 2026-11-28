@@ -122,7 +122,7 @@ export const api = {
   iniciarSesion(credenciales) {
     return esModoDemo
       ? demo.iniciarSesion(credenciales)
-      : peticion("/api/auth/login", {
+      : peticion("/api/auth/login_recepcion", {
           metodo: "POST",
           cuerpo: {
             usuario: credenciales.usuario,
