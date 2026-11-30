@@ -203,8 +203,13 @@ def validar_visita(datos) -> dict:
 
     persona_id = limpiar_texto(datos.get("personaId"), 20, quitar_angulos=False)
     persona = MAPA_EMPLEADOS.get(persona_id)
-    if persona is None:
-        errores["personaId"] = "Selecciona una persona a visitar válida."
+    persona_visitar = limpiar_texto(datos.get("personaVisitar"), 120)
+    if persona is not None:
+        # Si el nombre coincide con un colaborador del catálogo se guarda el
+        # nombre canónico; si no, se acepta el texto escrito a mano.
+        persona_visitar = persona["nombre"]
+    elif not persona_visitar:
+        errores["personaId"] = "Escribe la persona a visitar."
 
     motivo = limpiar_texto(datos.get("motivo"), 120)
     if not motivo:
@@ -241,7 +246,7 @@ def validar_visita(datos) -> dict:
         "documento": documento,
         "empresa": empresa,
         "persona_id": persona_id,
-        "persona_visitar": persona["nombre"],
+        "persona_visitar": persona_visitar,
         "motivo": motivo,
         "telefono": telefono,
         "telefono_emergencia": telefono_emergencia,

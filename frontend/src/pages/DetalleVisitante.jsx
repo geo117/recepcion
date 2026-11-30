@@ -135,12 +135,18 @@ export default function DetalleVisitante() {
       (empleado) => empleado.nombre.toLowerCase() === valor.trim().toLowerCase(),
     );
     actualizarCampo("personaId", encontrada?.id ?? "");
+    if (errores.persona) {
+      setErrores((actuales) => ({ ...actuales, persona: "" }));
+    }
   };
 
   const guardar = async (evento) => {
     evento.preventDefault();
 
-    const validaciones = validarRegistro(formulario);
+    const validaciones = validarRegistro({
+      ...formulario,
+      personaVisitar: personaTexto,
+    });
     setErrores(validaciones);
     if (tieneErrores(validaciones)) return;
 
@@ -151,6 +157,7 @@ export default function DetalleVisitante() {
         documento: sanitizarTexto(formulario.documento, 12).toUpperCase(),
         empresa: sanitizarTexto(formulario.empresa, 60),
         personaId: formulario.personaId,
+        personaVisitar: sanitizarTexto(personaTexto, 120),
         motivo: formulario.motivo,
         telefono: sanitizarTexto(formulario.telefono, 10),
         telefonoEmergencia: sanitizarTexto(
@@ -412,7 +419,7 @@ export default function DetalleVisitante() {
                   list="personas-edicion"
                   value={personaTexto}
                   onChange={(evento) => manejarPersona(evento.target.value)}
-                  error={errores.personaId}
+                  error={errores.persona}
                   obligatorio
                 />
                 <datalist id="personas-edicion">

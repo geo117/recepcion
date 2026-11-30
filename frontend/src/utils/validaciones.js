@@ -88,7 +88,12 @@ export function validarRh(valor) {
 }
 
 export function validarPersona(valor) {
-  return valor ? "" : "Selecciona la persona a visitar.";
+  const persona = limpiarEspacios(valor);
+  if (!persona) return "Escribe la persona a visitar.";
+  if (persona.length > 120) {
+    return "La persona a visitar no puede superar 120 caracteres.";
+  }
+  return "";
 }
 
 export function validarMotivo(valor) {
@@ -108,7 +113,7 @@ export function validarRegistro(campos) {
     eps: validarEps(campos.eps),
     arl: validarArl(campos.arl),
     rh: validarRh(campos.rh),
-    personaId: validarPersona(campos.personaId),
+    persona: validarPersona(campos.personaVisitar || campos.personaId),
     motivo: validarMotivo(campos.motivo),
   };
 }

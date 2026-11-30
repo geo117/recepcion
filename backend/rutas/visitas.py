@@ -355,6 +355,7 @@ def actualizar(id_visita: int):
         "documento": cuerpo.get("documento", fila["documento"]),
         "empresa": cuerpo.get("empresa", fila["empresa"]),
         "personaId": cuerpo.get("personaId", fila["persona_id"]),
+        "personaVisitar": cuerpo.get("personaVisitar", fila["persona_visitar"]),
         "motivo": cuerpo.get("motivo", fila["motivo"]),
         "telefono": cuerpo.get("telefono", fila["telefono"]),
         "telefonoEmergencia": cuerpo.get(

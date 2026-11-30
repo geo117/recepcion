@@ -107,7 +107,7 @@ function construirVisita(base) {
     documento: base.documento,
     empresa: base.empresa ?? "",
     personaId: base.personaId,
-    personaVisitar: persona?.nombre ?? "Sin asignar",
+    personaVisitar: base.personaVisitar ?? persona?.nombre ?? "Sin asignar",
     motivo: base.motivo,
     telefono: base.telefono ?? "",
     telefonoEmergencia: base.telefonoEmergencia ?? "",
@@ -657,6 +657,7 @@ export async function crearVisita(datos) {
     documento,
     empresa: datos.empresa,
     personaId: datos.personaId,
+    personaVisitar: datos.personaVisitar,
     motivo: datos.motivo,
     telefono: datos.telefono,
     telefonoEmergencia: datos.telefonoEmergencia,
@@ -712,7 +713,8 @@ export async function actualizarVisita(id, cambios) {
     documento: cambios.documento ?? visita.documento,
     empresa: cambios.empresa ?? visita.empresa,
     personaId: cambios.personaId ?? visita.personaId,
-    personaVisitar: persona?.nombre ?? visita.personaVisitar,
+    personaVisitar:
+      cambios.personaVisitar ?? persona?.nombre ?? visita.personaVisitar,
     motivo: cambios.motivo ?? visita.motivo,
     telefono: cambios.telefono ?? visita.telefono,
     telefonoEmergencia:

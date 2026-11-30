@@ -381,8 +381,8 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
       ...actuales,
       personaId: encontrada?.id ?? "",
     }));
-    if (errores.personaId) {
-      setErrores((actuales) => ({ ...actuales, personaId: "" }));
+    if (errores.persona) {
+      setErrores((actuales) => ({ ...actuales, persona: "" }));
     }
   };
 
@@ -472,7 +472,10 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
 
-    const validaciones = validarRegistro(datos);
+    const validaciones = validarRegistro({
+      ...datos,
+      personaVisitar: personaTexto,
+    });
     setErrores(validaciones);
     if (tieneErrores(validaciones)) return;
 
@@ -481,6 +484,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
       documento: sanitizarTexto(datos.documento, 12).toUpperCase(),
       empresa: sanitizarTexto(datos.empresa, 60),
       personaId: datos.personaId,
+      personaVisitar: sanitizarTexto(personaTexto, 120),
       motivo: datos.motivo,
       telefono: sanitizarTexto(datos.telefono, 10),
       telefonoEmergencia: sanitizarTexto(datos.telefonoEmergencia, 10),
@@ -750,12 +754,15 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               placeholder="Nombre del colaborador"
               value={personaTexto}
               onChange={(evento) => manejarPersona(evento.target.value)}
-              error={errores.personaId}
-              ayuda="Escribe el nombre completo del colaborador al que visitas."
+              error={errores.persona}
+              ayuda={
+                cargandoEmpleados
+                  ? "Cargando colaboradores… puedes escribir el nombre igualmente."
+                  : "Escribe el nombre de la persona a la que visitas."
+              }
               // Lista desplegable desactivada: se escribe el nombre a mano.
               // list="personas-disponibles"
               autoComplete="off"
-              disabled={cargandoEmpleados}
               obligatorio
               required
             />
@@ -893,9 +900,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
           form="form-agregar-visita"
           icono={FiUserPlus}
           cargando={enviando}
-          disabled={
-            cargandoEmpleados || Boolean(errorEmpleados) || buscandoHistorial
-          }
+          disabled={buscandoHistorial}
         >
           Registrar entrada
         </GYJButton>

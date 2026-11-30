@@ -16,6 +16,37 @@ import LogoEmpresa from "../ui/LogoEmpresa";
 const ANCHO_ETIQUETA_MM = 150;
 const ALTO_ETIQUETA_MM = 100;
 
+/**
+ * Configuración verificada en el diálogo de impresión del navegador con la
+ * impresora 4BARCODE 4B-2054L y el papel «4 x 6»:
+ *
+ * - Márgenes personalizados: 10 mm arriba, 0 mm a la derecha, 10 mm abajo y
+ *   10 mm a la izquierda.
+ * - Escala personalizada del 55 %, con la que la etiqueta completa cabe en
+ *   una sola hoja (1 página por hoja).
+ *
+ * Se declaran aquí y se aplican desde el CSS de impresión para que el
+ * resultado no dependa de ajustes manuales en el diálogo del navegador.
+ */
+const MARGEN_SUPERIOR_MM = 10;
+const MARGEN_DERECHO_MM = 0;
+const MARGEN_INFERIOR_MM = 10;
+const MARGEN_IZQUIERDO_MM = 10;
+const ESCALA_IMPRESION = 0.55;
+
+/** Área útil de la hoja: papel menos márgenes. */
+const ANCHO_UTIL_MM =
+  ANCHO_ETIQUETA_MM - MARGEN_IZQUIERDO_MM - MARGEN_DERECHO_MM;
+const ALTO_UTIL_MM =
+  ALTO_ETIQUETA_MM - MARGEN_SUPERIOR_MM - MARGEN_INFERIOR_MM;
+
+/** Redondea milímetros para evitar valores como 55.00000000000001. */
+const redondearMm = (valor) => Number(valor.toFixed(2));
+
+/** Tamaño que ocupa la etiqueta ya escalada dentro de la hoja. */
+const ANCHO_IMPRESO_MM = redondearMm(ANCHO_ETIQUETA_MM * ESCALA_IMPRESION);
+const ALTO_IMPRESO_MM = redondearMm(ALTO_ETIQUETA_MM * ESCALA_IMPRESION);
+
 function Campo({ etiqueta, valor }) {
   return (
     <div className="sticker-canvas__campo">
@@ -45,6 +76,8 @@ function EtiquetaSticker({ visitante, empresaRegistro }) {
     `Procedencia: ${visitante.empresa || "—"}`,
     `Fecha y hora: ${fechaHora}`,
     `RH: ${visitante.rh || "—"}`,
+    `ARL: ${visitante.arl || "—"}`,
+    `EPS: ${visitante.eps || "—"}`,
     `Tel. emergencia: ${visitante.telefonoEmergencia || "—"}`,
     `Empresa: ${empresaRegistro}`,
   ].join("\n");
@@ -70,10 +103,12 @@ function EtiquetaSticker({ visitante, empresaRegistro }) {
           <Campo etiqueta="Procedencia" valor={visitante.empresa || "—"} />
           <Campo etiqueta="Fecha y hora" valor={fechaHora} />
           <Campo etiqueta="RH" valor={visitante.rh || "—"} />
+          <Campo etiqueta="ARL" valor={visitante.arl || "—"} />
           <Campo
             etiqueta="Tel. emergencia"
             valor={visitante.telefonoEmergencia || "—"}
           />
+          <Campo etiqueta="EPS" valor={visitante.eps || "—"} />
         </div>
       </div>
 
@@ -116,10 +151,13 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
    * papel solo se inyecta mientras esta etiqueta está abierta. De este modo
    * la impresión de reportes (A4) sigue usando su propia configuración.
    *
-   * El bloque `@media print` fija la hoja horizontal en 150 mm × 100 mm
-   * (sin márgenes) para que el navegador no la reemplace por Carta y aísla
-   * únicamente el sticker (`#sticker-container`), evitando cabeceras, pies
-   * de página y cualquier otro elemento de la interfaz.
+   * La hoja se declara en 150 mm × 100 mm (4" × 6" horizontal) con los
+   * márgenes personalizados que funcionan con la impresora térmica (10 mm
+   * arriba, 0 mm a la derecha, 10 mm abajo y 10 mm a la izquierda) y la
+   * etiqueta se escala al 55 % dentro de esa área, tal como se verificó en
+   * el diálogo de impresión. También aísla únicamente el sticker
+   * (`#sticker-container`), evitando cabeceras, pies de página y cualquier
+   * otro elemento de la interfaz.
    */
   useEffect(() => {
     if (!visitante) return undefined;
@@ -130,17 +168,21 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
       @media print {
         @page {
           size: ${ANCHO_ETIQUETA_MM}mm ${ALTO_ETIQUETA_MM}mm;
-          margin: 0;
+          margin: ${MARGEN_SUPERIOR_MM}mm ${MARGEN_DERECHO_MM}mm ${
+            MARGEN_INFERIOR_MM
+          }mm ${MARGEN_IZQUIERDO_MM}mm;
         }
 
         html,
         body {
-          width: ${ANCHO_ETIQUETA_MM}mm;
-          height: ${ALTO_ETIQUETA_MM}mm;
+          width: ${ANCHO_UTIL_MM}mm;
+          height: ${ALTO_UTIL_MM}mm;
           margin: 0 !important;
           padding: 0 !important;
           overflow: hidden;
           background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
 
         /* Oculta todo lo que no pertenezca al sticker. */
@@ -153,15 +195,26 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
           visibility: visible;
         }
 
+        /* Caja real que ocupa la etiqueta ya escalada (82.5 mm × 55 mm). */
         #sticker-container {
           position: absolute;
           left: 0;
           top: 0;
-          width: ${ANCHO_ETIQUETA_MM}mm;
-          height: ${ALTO_ETIQUETA_MM}mm;
+          width: ${ANCHO_IMPRESO_MM}mm;
+          height: ${ALTO_IMPRESO_MM}mm;
           margin: 0;
           padding: 0;
+          overflow: hidden;
           box-sizing: border-box;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        #sticker-container .sticker-canvas {
+          width: ${ANCHO_ETIQUETA_MM}mm;
+          height: ${ALTO_ETIQUETA_MM}mm;
+          transform: scale(${ESCALA_IMPRESION});
+          transform-origin: top left;
         }
       }
     `;
@@ -202,7 +255,7 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
             </Modal.Title>
             <p className="texto-secundario texto-pequeno mb-0">
               Rollo térmico de {ANCHO_ETIQUETA_MM} × {ALTO_ETIQUETA_MM} mm
-              (4 × 6 pulgadas).
+              (6 × 4 pulgadas, horizontal).
             </p>
           </div>
         </Modal.Header>
@@ -216,11 +269,14 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
                   empresaRegistro={empresaRegistro}
                 />
                 <p className="etiqueta-visita__leyenda mb-0">
-                  Vista previa a tamaño real ({ANCHO_ETIQUETA_MM} ×{" "}
-                  {ALTO_ETIQUETA_MM} mm). En el diálogo de impresión elige la
-                  impresora térmica, el papel de {ANCHO_ETIQUETA_MM} ×{" "}
-                  {ALTO_ETIQUETA_MM} mm (4 × 6 pulgadas), márgenes «Ninguno» y
-                  escala al 100&nbsp;% (sin ajustar a la página).
+                  Vista previa del diseño a tamaño real ({ANCHO_ETIQUETA_MM} ×{" "}
+                  {ALTO_ETIQUETA_MM} mm). Al imprimir se envía al papel
+                  «4 × 6» en una sola hoja, con márgenes de{" "}
+                  {MARGEN_SUPERIOR_MM} mm arriba, {MARGEN_INFERIOR_MM} mm
+                  abajo, {MARGEN_IZQUIERDO_MM} mm a la izquierda y{" "}
+                  {MARGEN_DERECHO_MM} mm a la derecha, a escala{" "}
+                  {Math.round(ESCALA_IMPRESION * 100)}&nbsp;%. Solo debes
+                  elegir la impresora térmica.
                 </p>
               </div>
             </Modal.Body>

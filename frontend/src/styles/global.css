@@ -343,8 +343,10 @@ svg {
   transform: translateY(-50%);
 }
 
-.gyj-input-icono > .form-control,
-.gyj-input-icono > .form-select {
+/* El icono se dibuja antes del control: solo se reserva su espacio cuando
+   existe. Los campos sin icono conservan el padding normal del formulario. */
+.gyj-input-icono > svg ~ .form-control,
+.gyj-input-icono > svg ~ .form-select {
   padding-left: 42px;
 }
 
@@ -1548,7 +1550,7 @@ svg {
   min-width: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 3mm;
+  gap: 2.5mm;
 }
 
 .sticker-canvas__marca {
@@ -1593,7 +1595,7 @@ svg {
   margin: 0;
   overflow: hidden;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -1603,6 +1605,7 @@ svg {
   line-clamp: 3;
 }
 
+/* Foto y QR en la columna derecha; la foto ocupa el alto disponible. */
 .sticker-canvas__lateral {
   display: flex;
   min-height: 0;
@@ -1674,7 +1677,7 @@ svg {
 
 .sticker-canvas__campo {
   min-width: 0;
-  padding: 1.8mm 0;
+  padding: 1.2mm 0;
 }
 
 /* Columna izquierda de la cuadrícula de datos. */
@@ -1689,7 +1692,7 @@ svg {
 }
 
 /* Separadores horizontales entre filas, sin línea en la última fila. */
-.sticker-canvas__campo:nth-child(-n + 4) {
+.sticker-canvas__campo:nth-child(-n + 6) {
   border-bottom: 0.2mm solid #d5d5d5;
 }
 
@@ -2487,8 +2490,8 @@ svg {
     max-width: 42vw;
   }
 
-  /* La etiqueta conserva sus medidas físicas; la vista previa solo
-     se desplaza horizontalmente en pantallas angostas. */
+  /* La etiqueta conserva sus medidas físicas; la vista previa se
+     desplaza horizontalmente en pantallas angostas. */
   .etiqueta-visita__leyenda {
     max-width: 100%;
   }
@@ -2546,6 +2549,9 @@ svg {
 
 /* ============================================================
    Impresión de la etiqueta térmica horizontal (150 mm × 100 mm, 6" × 4")
+   Configuración verificada con el papel «4 x 6»: márgenes de 10 mm arriba,
+   0 mm a la derecha, 10 mm abajo y 10 mm a la izquierda, escala 55 %.
+   El área útil resultante es 140 mm × 80 mm.
    ============================================================ */
 
 /* Copia aislada que solo se ve al imprimir. */
@@ -2555,8 +2561,8 @@ svg {
 
 @media print {
   body.gyj-etiqueta-print {
-    width: 150mm !important;
-    height: 100mm !important;
+    width: 140mm !important;
+    height: 80mm !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;
@@ -2574,8 +2580,8 @@ svg {
     position: absolute;
     left: 0;
     top: 0;
-    width: 150mm;
-    height: 100mm;
+    width: 82.5mm;
+    height: 55mm;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -2585,16 +2591,22 @@ svg {
     position: absolute;
     left: 0;
     top: 0;
-    width: 150mm;
-    height: 100mm;
+    width: 82.5mm;
+    height: 55mm;
     margin: 0;
     padding: 0;
     overflow: hidden;
     box-sizing: border-box;
+    break-inside: avoid;
+    page-break-inside: avoid;
     visibility: visible !important;
   }
 
-  body.gyj-etiqueta-print .etiqueta-impresion .sticker-canvas {
+  body.gyj-etiqueta-print #sticker-container .sticker-canvas {
+    width: 150mm;
+    height: 100mm;
+    transform: scale(0.55);
+    transform-origin: top left;
     border: none !important;
     box-shadow: none !important;
   }
