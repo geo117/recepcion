@@ -45,43 +45,63 @@ export function validarDocumento(valor) {
   return "";
 }
 
-export function validarEmpresa(valor) {
-  if (String(valor ?? "").trim().length > 60) {
+export function validarEmpresa(valor, obligatorio = false) {
+  const empresa = limpiarEspacios(valor);
+  if (obligatorio && !empresa) {
+    return "La empresa o procedencia es obligatoria.";
+  }
+  if (empresa.length > 60) {
     return "La empresa no puede superar 60 caracteres.";
   }
   return "";
 }
 
-export function validarTelefono(valor) {
+export function validarTelefono(valor, obligatorio = false) {
   const telefono = String(valor ?? "").trim();
-  if (!telefono) return "";
+  if (!telefono) {
+    return obligatorio ? "El teléfono de contacto es obligatorio." : "";
+  }
   if (!TELEFONO_VALIDO.test(telefono)) {
     return "Escribe un número colombiano de 10 dígitos.";
   }
   return "";
 }
 
-export function validarTelefonoEmergencia(valor) {
-  return validarTelefono(valor);
+export function validarTelefonoEmergencia(valor, obligatorio = false) {
+  const telefono = String(valor ?? "").trim();
+  if (!telefono) {
+    return obligatorio ? "El teléfono de emergencia es obligatorio." : "";
+  }
+  if (!TELEFONO_VALIDO.test(telefono)) {
+    return "Escribe un número colombiano de 10 dígitos.";
+  }
+  return "";
 }
 
-export function validarEps(valor) {
-  if (String(valor ?? "").trim().length > 60) {
+export function validarEps(valor, obligatorio = false) {
+  const eps = limpiarEspacios(valor);
+  if (obligatorio && !eps) return "Selecciona la EPS.";
+  if (eps.length > 60) {
     return "La EPS no puede superar 60 caracteres.";
   }
   return "";
 }
 
-export function validarArl(valor) {
-  if (String(valor ?? "").trim().length > 60) {
+export function validarArl(valor, obligatorio = false) {
+  const arl = limpiarEspacios(valor);
+  if (obligatorio && !arl) return "La ARL es obligatoria.";
+  if (arl.length > 60) {
     return "La ARL no puede superar 60 caracteres.";
   }
   return "";
 }
 
-export function validarRh(valor) {
+export function validarRh(valor, obligatorio = false) {
   const rh = String(valor ?? "").trim();
-  if (rh && !GRUPOS_SANGUINEOS.includes(rh)) {
+  if (!rh) {
+    return obligatorio ? "Selecciona el grupo sanguíneo." : "";
+  }
+  if (!GRUPOS_SANGUINEOS.includes(rh)) {
     return "Selecciona un grupo sanguíneo válido.";
   }
   return "";
@@ -103,16 +123,21 @@ export function validarMotivo(valor) {
   return "";
 }
 
-export function validarRegistro(campos) {
+export function validarRegistro(campos, opciones = {}) {
+  const { todosObligatorios = false } = opciones;
+
   return {
     nombre: validarNombre(campos.nombre),
     documento: validarDocumento(campos.documento),
-    empresa: validarEmpresa(campos.empresa),
-    telefono: validarTelefono(campos.telefono),
-    telefonoEmergencia: validarTelefonoEmergencia(campos.telefonoEmergencia),
-    eps: validarEps(campos.eps),
-    arl: validarArl(campos.arl),
-    rh: validarRh(campos.rh),
+    empresa: validarEmpresa(campos.empresa, todosObligatorios),
+    telefono: validarTelefono(campos.telefono, todosObligatorios),
+    telefonoEmergencia: validarTelefonoEmergencia(
+      campos.telefonoEmergencia,
+      todosObligatorios,
+    ),
+    eps: validarEps(campos.eps, todosObligatorios),
+    arl: validarArl(campos.arl, todosObligatorios),
+    rh: validarRh(campos.rh, todosObligatorios),
     persona: validarPersona(campos.personaVisitar || campos.personaId),
     motivo: validarMotivo(campos.motivo),
   };

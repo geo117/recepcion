@@ -1523,11 +1523,44 @@ svg {
   line-height: 1.5;
 }
 
+/* Selector de empresa para la vista previa (solo rol administrador). */
+.etiqueta-visita__config {
+  display: flex;
+  margin-bottom: 14px;
+  padding: 12px;
+  align-items: center;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  border: 1px solid var(--gyj-gray-200);
+  border-radius: var(--gyj-radius-md);
+  background-color: var(--gyj-white);
+}
+
+.etiqueta-visita__config-campo {
+  min-width: 220px;
+  margin: 0;
+}
+
+.etiqueta-visita__config-campo .form-label {
+  margin-bottom: 4px;
+  color: var(--gyj-gray-600);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.etiqueta-visita__config-info {
+  color: var(--gyj-gray-600);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .sticker-canvas {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44mm;
-  width: 150mm;
-  height: 100mm;
+  width: var(--sticker-ancho, 150mm);
+  height: var(--sticker-alto, 100mm);
   padding: 8mm;
   align-items: stretch;
   gap: 7mm;
@@ -1556,22 +1589,11 @@ svg {
 .sticker-canvas__marca {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 3mm;
   min-width: 0;
   padding-bottom: 2.5mm;
   border-bottom: 0.3mm solid #000;
-}
-
-.sticker-canvas__empresa {
-  min-width: 0;
-  font-size: 10pt;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .sticker-canvas .logo-empresa,
@@ -1718,6 +1740,125 @@ svg {
   line-clamp: 2;
 }
 
+/* ============================================================
+   Etiqueta horizontal compacta (Almasa · Citizen CT-S310II)
+   ============================================================ */
+
+.sticker-canvas--horizontal-compacto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(30mm, 1fr) minmax(28mm, 1fr);
+  grid-template-areas:
+    "marca marca"
+    "nombre nombre"
+    "foto qr"
+    "datos datos";
+  padding: 4mm;
+  gap: 2mm;
+}
+
+/* La info y el lateral se disuelven para colocar cada pieza en la cuadrícula
+   horizontal: encabezado y nombre a todo el ancho, foto y QR en la franja
+   central y los datos en dos columnas al final. */
+.sticker-canvas--horizontal-compacto .sticker-canvas__info,
+.sticker-canvas--horizontal-compacto .sticker-canvas__lateral {
+  display: contents;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__marca {
+  grid-area: marca;
+  padding-bottom: 1.5mm;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__logo .logo-empresa__img {
+  height: 8mm;
+  max-width: 20mm;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__nombre {
+  grid-area: nombre;
+  font-size: 14pt;
+  line-height: 1.05;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__foto {
+  grid-area: foto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 1mm;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__qr {
+  grid-area: qr;
+  width: 30mm;
+  height: 30mm;
+  padding: 1.5mm;
+  align-self: center;
+  justify-self: center;
+  border: 0.25mm solid #000;
+  border-radius: 1mm;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__datos {
+  display: grid;
+  margin-top: 0;
+  padding-top: 1.5mm;
+  align-content: space-between;
+  align-self: stretch;
+  grid-area: datos;
+  grid-auto-rows: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 0.25mm solid #000;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__campo {
+  display: flex;
+  padding: 0.8mm 0;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 0.15mm solid #d5d5d5;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__campo:nth-child(odd) {
+  padding-right: 2mm;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__campo:nth-child(even) {
+  padding-left: 2mm;
+  border-left: 0.15mm solid #d5d5d5;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__campo:nth-child(n + 7) {
+  border-bottom: 0;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__etiqueta {
+  font-size: 5.5pt;
+  line-height: 1.1;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__valor {
+  margin-top: 0.3mm;
+  font-size: 7pt;
+  line-height: 1.1;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__foto-vacia {
+  padding: 2mm;
+  gap: 1.5mm;
+  font-size: 7pt;
+}
+
+.sticker-canvas--horizontal-compacto .sticker-canvas__foto-vacia svg {
+  width: 8mm;
+  height: 8mm;
+}
+
 /* Foto del visitante */
 .gyj-modal-foto {
   --bs-modal-zindex: 1090;
@@ -1733,6 +1874,23 @@ svg {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.foto-visita--campo {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.foto-visita__etiqueta {
+  color: var(--gyj-black);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.foto-visita__etiqueta .marca-obligatorio {
+  margin-left: 2px;
+  color: var(--gyj-danger);
 }
 
 .foto-visita__resumen {
@@ -2548,10 +2706,11 @@ svg {
 }
 
 /* ============================================================
-   Impresión de la etiqueta térmica horizontal (150 mm × 100 mm, 6" × 4")
-   Configuración verificada con el papel «4 x 6»: márgenes de 10 mm arriba,
-   0 mm a la derecha, 10 mm abajo y 10 mm a la izquierda, escala 55 %.
-   El área útil resultante es 140 mm × 80 mm.
+   Impresión de la etiqueta térmica
+   Las medidas concretas dependen de la empresa (configuración en
+   src/config/etiquetas). El modal inyecta un <style> con el @page, los
+   márgenes y la escala de la empresa activa. Aquí solo queda el aislamiento
+   común: ocultar la aplicación y mostrar la copia de impresión.
    ============================================================ */
 
 /* Copia aislada que solo se ve al imprimir. */
@@ -2561,8 +2720,6 @@ svg {
 
 @media print {
   body.gyj-etiqueta-print {
-    width: 140mm !important;
-    height: 80mm !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;
@@ -2580,33 +2737,15 @@ svg {
     position: absolute;
     left: 0;
     top: 0;
-    width: 82.5mm;
-    height: 55mm;
     margin: 0;
     padding: 0;
-    overflow: hidden;
   }
 
   body.gyj-etiqueta-print #sticker-container {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 82.5mm;
-    height: 55mm;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    box-sizing: border-box;
-    break-inside: avoid;
-    page-break-inside: avoid;
     visibility: visible !important;
   }
 
   body.gyj-etiqueta-print #sticker-container .sticker-canvas {
-    width: 150mm;
-    height: 100mm;
-    transform: scale(0.55);
-    transform-origin: top left;
     border: none !important;
     box-shadow: none !important;
   }

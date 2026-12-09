@@ -44,7 +44,7 @@ class Config:
     RECARGA_AUTOMATICA = _booleano("RECARGA_AUTOMATICA", False)
 
     HOST = _texto("HOST", "127.0.0.1")
-    PUERTO = _entero("PUERTO", 5000)
+    PUERTO = _entero("PUERTO", 5001)
 
     # Seguridad de la sesión
     SECRET_KEY = _texto("SECRET_KEY")

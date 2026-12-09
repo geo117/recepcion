@@ -36,21 +36,21 @@ esté publicada:
 
 ```env
 VITE_API_URL=
-API_PROXY_TARGET=http://localhost:5000
+API_PROXY_TARGET=http://127.0.0.1:5001
 ```
 
 - **Desarrollo** (`npm run dev`): Vite reenvía `/api/*` a `API_PROXY_TARGET`
-  (por defecto `http://localhost:5000`), así que no hay CORS ni URLs absolutas.
+  (por defecto `http://127.0.0.1:5001`), así que no hay CORS ni URLs absolutas.
 - **Intranet / producción**: el sitio se publica junto al API y el servidor web
   (IIS con URL Rewrite + ARR, o Nginx) redirige `/api/*` a Flask en
-  `http://127.0.0.1:5000/api/*`. Al ser el mismo origen, el navegador no ejecuta
+  `http://127.0.0.1:5001/api/*`. Al ser el mismo origen, el navegador no ejecuta
   CORS.
 
 Si el API vive en otro host o puerto, define la URL completa y agrégala a
 `CORS_ORIGINS` del backend:
 
 ```env
-VITE_API_URL=http://10.114.205.21:5000
+VITE_API_URL=http://10.114.205.21:5001
 ```
 
 Recuerda que `VITE_API_URL` se incrusta en el build: tras cambiarla hay que
@@ -62,14 +62,14 @@ volver a ejecutar `npm run build`.
    sitio (por ejemplo `C:\inetpub\acceza360`).
 2. `dist/web.config` se genera automáticamente desde `public/web.config` e
    incluye las dos reglas necesarias:
-   - `API Flask`: `/api/*` → `http://127.0.0.1:5000/api/*`.
+   - `API Flask`: `/api/*` → `http://127.0.0.1:5001/api/*`.
    - `SPA React`: cualquier ruta del cliente → `/index.html`.
 3. En el servidor deben estar instalados **URL Rewrite** y **ARR**, con
    `Enable proxy` activo en *Application Request Routing Cache → Server Proxy
    Settings*. Sin eso, `/api/*` responde 404.
 4. Grupo de aplicaciones del sitio: **No Managed Code**.
-5. Backend: `HOST=127.0.0.1`, `PUERTO=5000` en `backend/.env`, ejecutándose como
-   servicio (`waitress-serve --host 127.0.0.1 --port 5000 app:app`).
+5. Backend: `HOST=127.0.0.1`, `PUERTO=5001` en `backend/.env`, ejecutándose como
+   servicio (`waitress-serve --host 127.0.0.1 --port 5001 app:app`).
 6. Verificación: `http://10.114.205.21:8062/api/salud` debe devolver
    `{"estado":"ok"}` y `http://10.114.205.21:8062/login` debe cargar la SPA.
 

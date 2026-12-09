@@ -106,7 +106,7 @@ Objetivos de diseño que guiaron la implementación:
                ▼
 ┌──────────────────────────────┐
 │ Flask 3 + Waitress           │
-│ 127.0.0.1:5000  (intranet)   │
+│ 127.0.0.1:5001  (intranet)   │
 │ CORS · JWT · validaciones    │
 └──────────────┬───────────────┘
                │ pyodbc · consultas parametrizadas
@@ -124,7 +124,7 @@ Decisiones clave:
   IIS (con URL Rewrite + ARR) reenvía `/api/*` a Flask. Así no hay CORS ni URLs
   absolutas en el navegador.
 - **Proxy en desarrollo.** Vite reenvía `/api/*` a `API_PROXY_TARGET`
-  (`http://localhost:5000` por defecto).
+  (`http://127.0.0.1:5001` por defecto).
 - **Sesión en `sessionStorage`**, no en `localStorage`, para que el token no
   sobreviva al cierre de la pestaña.
 - **Autorización en el servidor.** El frontend oculta opciones, pero el API
@@ -193,46 +193,63 @@ en pantallas angostas se convierte en un menú desplegable.
 
 ## 6. Impresión de la etiqueta térmica
 
-La etiqueta se diseñó para el rollo de la impresora **Vretti** de recepción,
-formato comercial de 4 pulgadas:
+Cada empresa tiene su propia configuración de impresión, en archivos
+independientes dentro de `frontend/src/config/etiquetas/`:
 
-| Parámetro | Valor |
-| --- | --- |
-| Ancho | 100 mm |
-| Alto | 30 mm |
-| Separación entre etiquetas (gap) | 3 mm |
-| Margen interno del diseño | 2 mm vertical / 3 mm horizontal |
-| Foto | 18 × 24 mm |
+| Compañía | Archivo | Impresora / papel |
+| --- | --- | --- |
+| `2` GYJ Ferreterías | `gyjFerreterias.js` | 4BARCODE 4B-2054L · 4 × 6" (150 × 100 mm), horizontal, escala 55 % |
+| `3` Almasa | `almasa.js` | Citizen CT-S310II · etiqueta horizontal de 72 × 100 mm (10 cm) sobre tira de 80 mm, perfil Receipt length 80 × 3276 mm 48c |
+| `4` Colmena | `colmena.js` | 4BARCODE 4B-2054L · 4 × 6" (150 × 100 mm), horizontal, escala 55 % |
 
-Contenido: marca y logo, nombre del visitante, documento, área que visita,
-procedencia, fecha y hora, RH, teléfono de emergencia y foto.
+La etiqueta de GYJ Ferreterías y Colmena conserva el diseño horizontal
+verificado para el papel 4 × 6". La de Almasa usa una composición horizontal
+compacta de 72 × 100 mm: encabezado y nombre a todo el ancho, foto y QR en la
+franja central y los datos en dos columnas al final.
+
+El perfil **Receipt length 80 × 3276 mm 48c** de la Citizen CT-S310II solo
+define el largo máximo del rollo. La aplicación envía una página de **80 × 100 mm**
+con 4 mm de margen a cada lado (área imprimible de 72 × 100 mm), para que el
+papel avance exactamente 10 cm y no quede una tira vertical de papel en blanco.
+
+Contenido: logo de la empresa, nombre del visitante, documento, área que visita,
+procedencia, fecha y hora, RH, ARL, teléfono de emergencia, EPS, foto y QR.
 
 ### Cómo se implementa
 
 1. **Vista previa a tamaño real** en el modal «Vista previa de la etiqueta», con
    las mismas medidas físicas que el sticker.
-2. Una **copia aislada** de la etiqueta se monta en un portal oculto
+2. La configuración se elige por la **empresa de la sesión**; el rol
+   administrador además tiene un selector para previsualizar cualquiera de las
+   tres empresas.
+3. Una **copia aislada** de la etiqueta se monta en un portal oculto
    (`.etiqueta-impresion`) para que la impresora reciba solo el sticker.
-3. Mientras ese modal está abierto se inyecta `@page { size: 100mm 30mm;
-   margin: 0 }` y se agrega la clase `gyj-etiqueta-print` al `body`. Al cerrar se
-   eliminan, de modo que la impresión de reportes en A4 conserva su formato.
-4. En `@media print` se oculta todo el shell (sidebar, modal, toasts) y se deja
+4. Mientras ese modal está abierto se inyecta el `@page` de la empresa activa
+   (tamaño de papel, márgenes y escala) y se agrega la clase
+   `gyj-etiqueta-print` al `body`. Al cerrar se eliminan, de modo que la
+   impresión de reportes en A4 conserva su formato.
+5. En `@media print` se oculta todo el shell (sidebar, modal, toasts) y se deja
    únicamente la copia de impresión.
 
 Código relacionado:
 
+- `frontend/src/config/etiquetas/` (una configuración por empresa)
 - `frontend/src/components/visitantes/ModalImprimirEtiqueta.jsx`
+- `frontend/src/components/visitantes/StickerEtiqueta.jsx`
 - `frontend/src/styles/global.css` (sección «Impresión de la etiqueta térmica»)
 
 ### Configuración al imprimir
 
 En el diálogo del navegador (Chrome/Edge):
 
-1. Impresora: la térmica de recepción.
-2. Papel: **100 × 30 mm** (o el perfil del rollo con gap de 3 mm definido en el
-   driver de la impresora).
-3. Márgenes: **ninguno**.
-4. Escala: **100 %** (no «ajustar a la página»).
+1. Impresora: la térmica correspondiente a la empresa.
+2. Papel:
+   - GYJ Ferreterías y Colmena: **4 × 6"** (150 × 100 mm).
+   - Almasa: perfil **Receipt length 80 × 3276 mm 48c**; la página real que
+     imprime la aplicación es de **80 × 100 mm**, con área imprimible de
+     **72 × 100 mm** para no desperdiciar rollo.
+3. Márgenes: los que inyecta la aplicación para cada empresa.
+4. Escala: la que define la configuración (55 % en 4 × 6"; 100 % en Almasa).
 5. Desactivar encabezados y pies de página.
 
 ---
@@ -371,7 +388,7 @@ Ejecuta el API:
 python app.py
 ```
 
-Comprobación: `GET http://127.0.0.1:5000/api/salud` debe responder
+Comprobación: `GET http://127.0.0.1:5001/api/salud` debe responder
 `{"estado": "ok"}`.
 
 ### 9.3 Frontend
@@ -388,7 +405,7 @@ La aplicación queda en `http://localhost:5173` y Vite reenvía `/api` al backen
 Si el API está en otro equipo, define la URL completa:
 
 ```env
-VITE_API_URL=http://10.114.205.21:5000
+VITE_API_URL=http://10.114.205.21:5001
 ```
 
 Recuerda agregar ese origen a `CORS_ORIGINS` del backend. `VITE_API_URL` se
@@ -423,7 +440,7 @@ producción.**
 | --- | --- | --- |
 | `FLASK_ENV` | `production` | `development` usa Flask; `production` usa Waitress |
 | `RECARGA_AUTOMATICA` | `false` | Recarga al editar (solo development) |
-| `HOST` / `PUERTO` | `127.0.0.1` / `5000` | Escucha del API |
+| `HOST` / `PUERTO` | `127.0.0.1` / `5001` | Escucha del API |
 | `SECRET_KEY` | — | Firma JWT; mínimo 32 caracteres |
 | `JWT_EXPIRACION_HORAS` | `8` | Vigencia del token |
 | `DB_DRIVER` | `ODBC Driver 18 for SQL Server` | Controlador ODBC |
@@ -582,14 +599,14 @@ cambiar el contrato del frontend.
 2. Copiar el contenido de `dist/` a la carpeta del sitio (por ejemplo
    `C:\inetpub\acceza360`). El archivo `web.config` se genera desde
    `public/web.config` e incluye:
-   - `/api/*` → `http://127.0.0.1:5000/api/*`.
+   - `/api/*` → `http://127.0.0.1:5001/api/*`.
    - Rutas del SPA → `/index.html`.
 
 3. Requisitos de IIS: **URL Rewrite** y **ARR** con `Enable proxy` activo, y el
    grupo de aplicaciones en **No Managed Code**.
 
 4. Ejecutar el backend como servicio o proceso permanente con
-   `FLASK_ENV=production` (`HOST=127.0.0.1`, `PUERTO=5000`).
+   `FLASK_ENV=production` (`HOST=127.0.0.1`, `PUERTO=5001`).
 
 5. Verificar:
 

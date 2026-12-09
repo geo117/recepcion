@@ -2,7 +2,7 @@
 
 Ejecución:
     python app.py
-    flask --app app run --port 5000
+    flask --app app run --port 5001
 
 Documentación de instalación en backend/README.md.
 """

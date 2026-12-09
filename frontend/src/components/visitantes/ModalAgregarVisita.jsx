@@ -341,6 +341,13 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
     }
   };
 
+  const actualizarFoto = (nuevaFoto) => {
+    setFoto(nuevaFoto);
+    if (errores.foto) {
+      setErrores((actuales) => ({ ...actuales, foto: "" }));
+    }
+  };
+
   const limpiarDatosRecuperados = (documento = "") => {
     busquedaRef.current += 1;
     setBuscandoHistorial(false);
@@ -472,10 +479,16 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
 
-    const validaciones = validarRegistro({
-      ...datos,
-      personaVisitar: personaTexto,
-    });
+    const validaciones = validarRegistro(
+      {
+        ...datos,
+        personaVisitar: personaTexto,
+      },
+      { todosObligatorios: true },
+    );
+    if (!foto) {
+      validaciones.foto = "Toma la foto del visitante.";
+    }
     setErrores(validaciones);
     if (tieneErrores(validaciones)) return;
 
@@ -595,7 +608,14 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
         </span>
 
         <Form id="form-agregar-visita" onSubmit={manejarEnvio} noValidate>
-          <div className="foto-visita">
+          <div className="foto-visita foto-visita--campo">
+            <span className="foto-visita__etiqueta">
+              Foto del visitante
+              <span className="marca-obligatorio" aria-hidden="true">
+                *
+              </span>
+            </span>
+
             {foto ? (
               <div className="foto-visita__resumen">
                 <img
@@ -626,6 +646,10 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               >
                 Tomar foto
               </GYJButton>
+            )}
+
+            {errores.foto && (
+              <div className="invalid-feedback d-block">{errores.foto}</div>
             )}
           </div>
 
@@ -674,7 +698,12 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
             />
 
             <Form.Group className="gyj-campo">
-              <Form.Label htmlFor="eps">EPS</Form.Label>
+              <Form.Label htmlFor="eps">
+                EPS
+                <span className="marca-obligatorio" aria-hidden="true">
+                  *
+                </span>
+              </Form.Label>
               <Form.Select
                 id="eps"
                 name="eps"
@@ -684,6 +713,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
                 }
                 isInvalid={Boolean(errores.eps)}
                 aria-invalid={Boolean(errores.eps)}
+                required
               >
                 <option value="">Selecciona la EPS</option>
                 {EPS.map((eps) => (
@@ -700,7 +730,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
             <GYJInput
               label="Empresa / procedencia"
               name="empresa"
-              placeholder="Opcional"
+              placeholder="Nombre de la empresa o procedencia"
               value={datos.empresa}
               onChange={(evento) =>
                 actualizarCampo("empresa", evento.target.value)
@@ -708,6 +738,8 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               error={errores.empresa}
               maxLength={60}
               autoComplete="organization"
+              obligatorio
+              required
             />
 
             <GYJInput
@@ -715,7 +747,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               name="telefono"
               type="tel"
               icono={FiPhone}
-              placeholder="10 dígitos (opcional)"
+              placeholder="10 dígitos"
               value={datos.telefono}
               onChange={(evento) =>
                 actualizarCampo(
@@ -727,6 +759,8 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               maxLength={10}
               inputMode="numeric"
               autoComplete="tel"
+              obligatorio
+              required
             />
 
             <GYJInput
@@ -734,7 +768,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               name="telefonoEmergencia"
               type="tel"
               icono={FiPhone}
-              placeholder="10 dígitos (opcional)"
+              placeholder="10 dígitos"
               value={datos.telefonoEmergencia}
               onChange={(evento) =>
                 actualizarCampo(
@@ -745,6 +779,8 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               error={errores.telefonoEmergencia}
               maxLength={10}
               inputMode="numeric"
+              obligatorio
+              required
             />
 
             <GYJInput
@@ -778,7 +814,12 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
             */}
 
             <Form.Group className="gyj-campo">
-              <Form.Label htmlFor="rh">RH</Form.Label>
+              <Form.Label htmlFor="rh">
+                RH
+                <span className="marca-obligatorio" aria-hidden="true">
+                  *
+                </span>
+              </Form.Label>
               <Form.Select
                 id="rh"
                 name="rh"
@@ -788,6 +829,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
                 }
                 isInvalid={Boolean(errores.rh)}
                 aria-invalid={Boolean(errores.rh)}
+                required
               >
                 <option value="">Selecciona el grupo sanguíneo</option>
                 {GRUPOS_SANGUINEOS.map((grupo) => (
@@ -827,6 +869,8 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
               error={errores.arl}
               maxLength={60}
               autoComplete="off"
+              obligatorio
+              required
             />
           </div>
 
@@ -910,7 +954,7 @@ export default function ModalAgregarVisita({ show = false, onHide, onRegistrado 
         show={fotoAbierta}
         nombre={datos.nombre}
         onHide={() => setFotoAbierta(false)}
-        onConfirmar={setFoto}
+        onConfirmar={actualizarFoto}
       />
     </Modal>
   );

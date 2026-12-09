@@ -71,7 +71,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Servicio en `http://127.0.0.1:5000`. Verificación: `GET /api/salud`.
+Servicio en `http://127.0.0.1:5001`. Verificación: `GET /api/salud`.
 
 El servidor que se levanta depende de `FLASK_ENV`:
 
@@ -97,7 +97,7 @@ python app.py *>> C:\logs\recepcion-api.log
 En `frontend/.env`:
 
 ```
-VITE_API_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5001
 ```
 
 Reinicia `npm run dev`. Sin esa variable el frontend sigue en modo demo. Para
