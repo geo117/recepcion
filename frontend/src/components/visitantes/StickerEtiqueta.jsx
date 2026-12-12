@@ -12,6 +12,13 @@ function Campo({ etiqueta, valor }) {
   );
 }
 
+/** Hora de salida impresa en la etiqueta (6:00 p. m.). */
+const HORA_SALIDA = "18:00";
+
+function fechaHoraDeSalida(visitante) {
+  return `${formatearFecha(visitante.fecha)} · ${formatearHora(HORA_SALIDA)}`;
+}
+
 function FotoVisitante({ visitante }) {
   return (
     <div className="sticker-canvas__foto">
@@ -43,10 +50,16 @@ function CodigoQR({ visitante, contenidoQR }) {
   );
 }
 
-function ContenidoHorizontal({ visitante, empresaRegistro, contenidoQR }) {
+function ContenidoHorizontal({
+  visitante,
+  empresaRegistro,
+  contenidoQR,
+  mostrarSalida,
+}) {
   const fechaHora = `${formatearFecha(visitante.fecha)} · ${formatearHora(
     visitante.horaEntrada,
   )}`;
+  const fechaHoraSalida = fechaHoraDeSalida(visitante);
 
   return (
     <>
@@ -66,8 +79,14 @@ function ContenidoHorizontal({ visitante, empresaRegistro, contenidoQR }) {
           <Campo etiqueta="Documento" valor={visitante.documento || "—"} />
           <Campo etiqueta="Área que visita" valor={visitante.motivo || "—"} />
           <Campo etiqueta="Procedencia" valor={visitante.empresa || "—"} />
+          {mostrarSalida && <Campo etiqueta="RH" valor={visitante.rh || "—"} />}
           <Campo etiqueta="Fecha y hora" valor={fechaHora} />
-          <Campo etiqueta="RH" valor={visitante.rh || "—"} />
+          {mostrarSalida && (
+            <Campo etiqueta="Salida" valor={fechaHoraSalida} />
+          )}
+          {!mostrarSalida && (
+            <Campo etiqueta="RH" valor={visitante.rh || "—"} />
+          )}
           <Campo etiqueta="ARL" valor={visitante.arl || "—"} />
           <Campo
             etiqueta="Tel. emergencia"
@@ -89,7 +108,7 @@ function ContenidoHorizontal({ visitante, empresaRegistro, contenidoQR }) {
  * Contenido del sticker. Se usa igual en la vista previa y en la copia que se
  * envía a la impresora. La variante cambia según la configuración de la
  * empresa: horizontal de 150 × 100 mm para GYJ Ferreterías y Colmena, y
- * horizontal compacta de 72 × 100 mm para Almasa.
+ * horizontal de 144 × 72 mm para Almasa (se imprime girada 90°).
  */
 export default function StickerEtiqueta({
   visitante,
@@ -99,6 +118,7 @@ export default function StickerEtiqueta({
   const fechaHora = `${formatearFecha(visitante.fecha)} · ${formatearHora(
     visitante.horaEntrada,
   )}`;
+  const fechaHoraSalida = fechaHoraDeSalida(visitante);
 
   /**
    * Contenido del QR: los mismos datos impresos en la etiqueta, en texto
@@ -110,6 +130,9 @@ export default function StickerEtiqueta({
     `Área que visita: ${visitante.motivo || "—"}`,
     `Procedencia: ${visitante.empresa || "—"}`,
     `Fecha y hora: ${fechaHora}`,
+    ...(configuracion.mostrarSalida
+      ? [`Salida: ${fechaHoraSalida}`]
+      : []),
     `RH: ${visitante.rh || "—"}`,
     `ARL: ${visitante.arl || "—"}`,
     `EPS: ${visitante.eps || "—"}`,
@@ -131,6 +154,7 @@ export default function StickerEtiqueta({
         visitante={visitante}
         empresaRegistro={empresaRegistro}
         contenidoQR={contenidoQR}
+        mostrarSalida={configuracion.mostrarSalida}
       />
     </div>
   );

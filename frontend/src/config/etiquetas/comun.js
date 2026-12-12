@@ -20,12 +20,11 @@ export function normalizarEmpresa(valor) {
 /**
  * Construye una configuración inmutable a partir de las medidas físicas.
  *
- * `anchoEtiquetaMm` y `altoEtiquetaMm` son las medidas del diseño; para las
- * etiquetas que se escalan dentro de la hoja se conservan las medidas reales y
- * se calcula el tamaño impreso con `escala`. En el caso del rollo continuo de
- * Almasa, `papelAltoMm` es el largo máximo configurado en el controlador
- * (3276 mm), mientras que la etiqueta ocupa solo el alto necesario para su
- * contenido.
+ * `anchoEtiquetaMm` y `altoEtiquetaMm` son las medidas del diseño; `escala`
+ * permite reducirla dentro de la hoja. Cuando `rotacionGrados` es 90 o -90, el
+ * diseño se imprime girado y las medidas del contenedor se intercambian para
+ * que la etiqueta quede horizontal al cortarla. `posicionXMm` y `posicionYMm`
+ * ubican el bloque dentro del papel físico.
  */
 export function crearConfiguracionEtiqueta({
   empresa,
@@ -39,13 +38,25 @@ export function crearConfiguracionEtiqueta({
   margenDerechoMm = 0,
   margenInferiorMm = 0,
   margenIzquierdoMm = 0,
+  posicionXMm = 0,
+  posicionYMm = 0,
   escala = 1,
+  rotacionGrados = 0,
   impresora,
   papel,
   columnas = 0,
   esRolloContinuo = false,
+  mostrarSalida = false,
   descripcion = "",
 }) {
+  const rotada = Math.abs(rotacionGrados) % 180 === 90;
+  const anchoImpresoMm = rotada
+    ? altoEtiquetaMm * escala
+    : anchoEtiquetaMm * escala;
+  const altoImpresoMm = rotada
+    ? anchoEtiquetaMm * escala
+    : altoEtiquetaMm * escala;
+
   return Object.freeze({
     empresa,
     companyCode,
@@ -58,6 +69,8 @@ export function crearConfiguracionEtiqueta({
     margenDerechoMm,
     margenInferiorMm,
     margenIzquierdoMm,
+    posicionXMm,
+    posicionYMm,
     anchoUtilMm: redondearMm(
       papelAnchoMm - margenIzquierdoMm - margenDerechoMm,
     ),
@@ -65,12 +78,14 @@ export function crearConfiguracionEtiqueta({
       papelAltoMm - margenSuperiorMm - margenInferiorMm,
     ),
     escala,
-    anchoImpresoMm: redondearMm(anchoEtiquetaMm * escala),
-    altoImpresoMm: redondearMm(altoEtiquetaMm * escala),
+    rotacionGrados,
+    anchoImpresoMm: redondearMm(anchoImpresoMm),
+    altoImpresoMm: redondearMm(altoImpresoMm),
     impresora,
     papel,
     columnas,
     esRolloContinuo,
+    mostrarSalida,
     descripcion,
   });
 }

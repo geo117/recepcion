@@ -1516,6 +1516,20 @@ svg {
   padding-bottom: 4px;
 }
 
+/* Etiqueta física completa para el rollo continuo de Almasa. El contenido
+   queda centrado dentro de la etiqueta de 80 × 152,4 mm. */
+.etiqueta-visita__papel {
+  display: flex;
+  width: var(--papel-ancho);
+  height: var(--papel-alto);
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--gyj-gray-200);
+  background-color: #fff;
+  box-shadow: var(--gyj-shadow-sm);
+}
+
 .etiqueta-visita__leyenda {
   max-width: 150mm;
   color: var(--gyj-gray-600);
@@ -1741,120 +1755,79 @@ svg {
 }
 
 /* ============================================================
-   Etiqueta horizontal compacta (Almasa · Citizen CT-S310II)
+   Etiqueta horizontal paisaje (Almasa · Citizen CT-S310II)
+   Diseño de 144 × 72 mm; se imprime girado 90° sobre la tira.
    ============================================================ */
 
-.sticker-canvas--horizontal-compacto {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto minmax(30mm, 1fr) minmax(28mm, 1fr);
-  grid-template-areas:
-    "marca marca"
-    "nombre nombre"
-    "foto qr"
-    "datos datos";
+.sticker-canvas--horizontal-paisaje {
+  grid-template-columns: minmax(0, 1fr) 34mm;
   padding: 4mm;
+  gap: 3mm;
+}
+
+.sticker-canvas--horizontal-paisaje .sticker-canvas__info {
   gap: 2mm;
 }
 
-/* La info y el lateral se disuelven para colocar cada pieza en la cuadrícula
-   horizontal: encabezado y nombre a todo el ancho, foto y QR en la franja
-   central y los datos en dos columnas al final. */
-.sticker-canvas--horizontal-compacto .sticker-canvas__info,
-.sticker-canvas--horizontal-compacto .sticker-canvas__lateral {
-  display: contents;
-}
-
-.sticker-canvas--horizontal-compacto .sticker-canvas__marca {
-  grid-area: marca;
+.sticker-canvas--horizontal-paisaje .sticker-canvas__marca {
+  gap: 3mm;
   padding-bottom: 1.5mm;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__logo .logo-empresa__img {
+.sticker-canvas--horizontal-paisaje .sticker-canvas__logo .logo-empresa__img {
   height: 8mm;
-  max-width: 20mm;
+  max-width: 26mm;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__nombre {
-  grid-area: nombre;
-  font-size: 14pt;
+.sticker-canvas--horizontal-paisaje .sticker-canvas__nombre {
+  font-size: 18pt;
   line-height: 1.05;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__foto {
-  grid-area: foto;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  border-radius: 1mm;
-}
-
-.sticker-canvas--horizontal-compacto .sticker-canvas__qr {
-  grid-area: qr;
-  width: 30mm;
-  height: 30mm;
-  padding: 1.5mm;
-  align-self: center;
-  justify-self: center;
-  border: 0.25mm solid #000;
-  border-radius: 1mm;
-}
-
-.sticker-canvas--horizontal-compacto .sticker-canvas__datos {
-  display: grid;
-  margin-top: 0;
+.sticker-canvas--horizontal-paisaje .sticker-canvas__datos {
   padding-top: 1.5mm;
-  align-content: space-between;
-  align-self: stretch;
-  grid-area: datos;
-  grid-auto-rows: auto;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 0.25mm solid #000;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__campo {
-  display: flex;
-  padding: 0.8mm 0;
-  flex-direction: column;
-  justify-content: center;
-  border-bottom: 0.15mm solid #d5d5d5;
+.sticker-canvas--horizontal-paisaje .sticker-canvas__campo {
+  padding: 0.9mm 0;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__campo:nth-child(odd) {
-  padding-right: 2mm;
+/* Separa la cuarta fila de datos; la quinta solo ocupa la columna izquierda. */
+.sticker-canvas--horizontal-paisaje .sticker-canvas__campo:nth-child(7) {
+  border-bottom: 0.2mm solid #d5d5d5;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__campo:nth-child(even) {
-  padding-left: 2mm;
-  border-left: 0.15mm solid #d5d5d5;
-}
-
-.sticker-canvas--horizontal-compacto .sticker-canvas__campo:nth-child(n + 7) {
-  border-bottom: 0;
-}
-
-.sticker-canvas--horizontal-compacto .sticker-canvas__etiqueta {
+.sticker-canvas--horizontal-paisaje .sticker-canvas__etiqueta {
   font-size: 5.5pt;
-  line-height: 1.1;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__valor {
+.sticker-canvas--horizontal-paisaje .sticker-canvas__valor {
   margin-top: 0.3mm;
-  font-size: 7pt;
-  line-height: 1.1;
+  font-size: 8pt;
+  line-height: 1.15;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__foto-vacia {
+.sticker-canvas--horizontal-paisaje .sticker-canvas__foto {
+  min-height: 0;
+}
+
+.sticker-canvas--horizontal-paisaje .sticker-canvas__qr {
+  flex: 0 0 30mm;
+  width: 30mm;
+  height: 30mm;
+}
+
+.sticker-canvas--horizontal-paisaje .sticker-canvas__foto-vacia {
   padding: 2mm;
   gap: 1.5mm;
   font-size: 7pt;
 }
 
-.sticker-canvas--horizontal-compacto .sticker-canvas__foto-vacia svg {
+.sticker-canvas--horizontal-paisaje .sticker-canvas__foto-vacia svg {
   width: 8mm;
   height: 8mm;
 }

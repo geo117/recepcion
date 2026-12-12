@@ -199,18 +199,18 @@ independientes dentro de `frontend/src/config/etiquetas/`:
 | Compañía | Archivo | Impresora / papel |
 | --- | --- | --- |
 | `2` GYJ Ferreterías | `gyjFerreterias.js` | 4BARCODE 4B-2054L · 4 × 6" (150 × 100 mm), horizontal, escala 55 % |
-| `3` Almasa | `almasa.js` | Citizen CT-S310II · etiqueta horizontal de 72 × 100 mm (10 cm) sobre tira de 80 mm, perfil Receipt length 80 × 3276 mm 48c |
+| `3` Almasa | `almasa.js` | Citizen CT-S310II · etiqueta horizontal de 144 × 72 mm impresa girada 90° sobre tira de 80 × 152,4 mm (6 in), perfil Receipt length 80 × 3276 mm 48c |
 | `4` Colmena | `colmena.js` | 4BARCODE 4B-2054L · 4 × 6" (150 × 100 mm), horizontal, escala 55 % |
 
 La etiqueta de GYJ Ferreterías y Colmena conserva el diseño horizontal
-verificado para el papel 4 × 6". La de Almasa usa una composición horizontal
-compacta de 72 × 100 mm: encabezado y nombre a todo el ancho, foto y QR en la
-franja central y los datos en dos columnas al final.
+verificado para el papel 4 × 6". La de Almasa usa una composición horizontal de
+144 × 72 mm que se imprime girada 90° sobre la tira: al cortarla y girarla, el
+sticker queda en formato horizontal.
 
 El perfil **Receipt length 80 × 3276 mm 48c** de la Citizen CT-S310II solo
-define el largo máximo del rollo. La aplicación envía una página de **80 × 100 mm**
-con 4 mm de margen a cada lado (área imprimible de 72 × 100 mm), para que el
-papel avance exactamente 10 cm y no quede una tira vertical de papel en blanco.
+define el largo máximo del rollo. La aplicación envía una página con la etiqueta
+física de **80 × 152,4 mm (6 in)** y rota el diseño para aprovechar todo el
+ancho de la etiqueta.
 
 Contenido: logo de la empresa, nombre del visitante, documento, área que visita,
 procedencia, fecha y hora, RH, ARL, teléfono de emergencia, EPS, foto y QR.
@@ -245,9 +245,9 @@ En el diálogo del navegador (Chrome/Edge):
 1. Impresora: la térmica correspondiente a la empresa.
 2. Papel:
    - GYJ Ferreterías y Colmena: **4 × 6"** (150 × 100 mm).
-   - Almasa: perfil **Receipt length 80 × 3276 mm 48c**; la página real que
-     imprime la aplicación es de **80 × 100 mm**, con área imprimible de
-     **72 × 100 mm** para no desperdiciar rollo.
+   - Almasa: perfil **Receipt length 80 × 3276 mm 48c**; la etiqueta física
+     es de **80 × 152,4 mm (6 in)** y el diseño horizontal de **144 × 72 mm**
+     se imprime girado 90° para aprovechar todo el largo.
 3. Márgenes: los que inyecta la aplicación para cada empresa.
 4. Escala: la que define la configuración (55 % en 4 × 6"; 100 % en Almasa).
 5. Desactivar encabezados y pies de página.

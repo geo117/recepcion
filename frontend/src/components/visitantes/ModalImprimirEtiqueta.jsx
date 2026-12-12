@@ -54,12 +54,16 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
    *
    * Los valores provienen del archivo de configuración de la empresa:
    * Colmena y GYJ Ferreterías usan 150 × 100 mm con escala del 55 %; Almasa
-   * usa una etiqueta horizontal de 72 × 100 mm (10 cm) sobre la tira de 80 mm.
+   * usa un diseño horizontal de 144 × 72 mm que se imprime girado 90° sobre
+   * la etiqueta de 80 × 152,4 mm (6 in) de la Citizen CT-S310II.
    */
   useEffect(() => {
     if (!visitante) return undefined;
 
     const config = configuracionActiva;
+    const transformacion = config.rotacionGrados
+      ? `translateY(${config.anchoEtiquetaMm * config.escala}mm) rotate(${config.rotacionGrados}deg)`
+      : `scale(${config.escala})`;
     const estilo = document.createElement("style");
     estilo.dataset.gyjEtiqueta = "true";
     estilo.textContent = `
@@ -96,8 +100,8 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
         /* Caja real que ocupa la etiqueta ya escalada. */
         #sticker-container {
           position: absolute;
-          left: 0;
-          top: 0;
+          left: ${config.posicionXMm}mm;
+          top: ${config.posicionYMm}mm;
           width: ${config.anchoImpresoMm}mm;
           height: ${config.altoImpresoMm}mm;
           margin: 0;
@@ -113,7 +117,7 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
         #sticker-container .sticker-canvas {
           width: ${config.anchoEtiquetaMm}mm;
           height: ${config.altoEtiquetaMm}mm;
-          transform: scale(${config.escala});
+          transform: ${transformacion};
           transform-origin: top left;
         }
       }
@@ -205,22 +209,53 @@ export default function ModalImprimirEtiqueta({ visitante, onHide }) {
               </div>
 
               <div className="etiqueta-visita__vista">
-                <StickerEtiqueta
-                  visitante={visitante}
-                  empresaRegistro={configuracionActiva.empresa}
-                  configuracion={configuracionActiva}
-                />
+                {configuracionActiva.esRolloContinuo &&
+                !configuracionActiva.rotacionGrados ? (
+                  <div
+                    className="etiqueta-visita__papel"
+                    style={{
+                      "--papel-ancho": `${configuracionActiva.papelAnchoMm}mm`,
+                      "--papel-alto": `${configuracionActiva.papelAltoMm}mm`,
+                    }}
+                  >
+                    <StickerEtiqueta
+                      visitante={visitante}
+                      empresaRegistro={configuracionActiva.empresa}
+                      configuracion={configuracionActiva}
+                    />
+                  </div>
+                ) : (
+                  <StickerEtiqueta
+                    visitante={visitante}
+                    empresaRegistro={configuracionActiva.empresa}
+                    configuracion={configuracionActiva}
+                  />
+                )}
                 <p className="etiqueta-visita__leyenda mb-0">
-                  Vista previa a tamaño real ({configuracionActiva.anchoEtiquetaMm}{" "}
-                  × {configuracionActiva.altoEtiquetaMm} mm).{" "}
-                  {configuracionActiva.esRolloContinuo ? (
+                  Vista previa a tamaño real (
+                  {configuracionActiva.rotacionGrados
+                    ? `${configuracionActiva.anchoEtiquetaMm} × ${configuracionActiva.altoEtiquetaMm} mm`
+                    : configuracionActiva.esRolloContinuo
+                      ? `${configuracionActiva.papelAnchoMm} × ${configuracionActiva.papelAltoMm} mm`
+                      : `${configuracionActiva.anchoEtiquetaMm} × ${configuracionActiva.altoEtiquetaMm} mm`}
+                  ).{" "}
+                  {configuracionActiva.rotacionGrados ? (
                     <>
-                      Al imprimir se usa un área imprimible de{" "}
-                      {configuracionActiva.anchoEtiquetaMm} ×{" "}
-                      {configuracionActiva.altoEtiquetaMm} mm sobre la tira de{" "}
-                      {configuracionActiva.papelAnchoMm} mm, con el perfil de
-                      rollo «{configuracionActiva.papel}». Así la etiqueta ocupa
-                      10 cm y no se desperdicia papel.
+                      La etiqueta se imprime girada{" "}
+                      {Math.abs(configuracionActiva.rotacionGrados)}° sobre la
+                      tira de {configuracionActiva.papelAnchoMm} ×{" "}
+                      {configuracionActiva.papelAltoMm} mm; al cortarla y girarla
+                      queda horizontal. Perfil de rollo «
+                      {configuracionActiva.papel}».
+                    </>
+                  ) : configuracionActiva.esRolloContinuo ? (
+                    <>
+                      El contenido de {configuracionActiva.anchoEtiquetaMm} ×{" "}
+                      {configuracionActiva.altoEtiquetaMm} mm queda centrado en
+                      la etiqueta de {configuracionActiva.papelAnchoMm} ×{" "}
+                      {configuracionActiva.papelAltoMm} mm (6 in), con el perfil
+                      de rollo «{configuracionActiva.papel}». Así no se
+                      desperdicia papel.
                     </>
                   ) : (
                     <>
