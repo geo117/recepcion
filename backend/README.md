@@ -131,6 +131,11 @@ se delimitan por `company_reg`: el administrador ve toda la información y los
 demás usuarios ven únicamente los registros de su empresa. La columna
 `usuario_recepcion` ya no se consulta ni se escribe.
 
+Cada día a las **6:00 p. m. hora de Colombia** (`America/Bogota`) el backend
+actualiza automáticamente a `salio` las visitas que siguen en estado `dentro`
+(`backend/cierre_automatico.py`). No requiere ninguna acción manual desde la
+interfaz.
+
 ## 8. Seguridad aplicada
 
 - **SQL parametrizado** en todas las consultas (sin concatenar entrada).

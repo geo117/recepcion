@@ -18,6 +18,7 @@ from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from cierre_automatico import iniciar_cierre_automatico
 from config import Config
 from db import cerrar_conexion, consultar_uno, transaccion
 from rutas.auth import bp as bp_auth
@@ -224,6 +225,9 @@ def crear_app() -> Flask:
             )
 
         click.echo(f"Contraseña actualizada para '{usuario}'.")
+
+    # Cierre automático de visitas abiertas a las 6:00 p. m. hora de Colombia.
+    iniciar_cierre_automatico(app)
 
     return app
 

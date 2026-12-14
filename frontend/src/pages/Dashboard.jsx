@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiUserPlus } from "react-icons/fi";
+import { FiRefreshCw, FiUserPlus } from "react-icons/fi";
 import { hoyTexto } from "../utils/fecha";
 import { useAuth } from "../hooks/authContext";
 import GYJButton from "../components/ui/GYJButton";
@@ -10,6 +10,7 @@ export default function Dashboard() {
   const { esAdmin } = useAuth();
   const [modalAbierto, setModalAbierto] = useState(false);
   const [recarga, setRecarga] = useState(0);
+  const [cargandoLista, setCargandoLista] = useState(false);
 
   const manejarRegistrado = () => setRecarga((actual) => actual + 1);
 
@@ -32,7 +33,22 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <ListaVisitantes recarga={recarga} />
+      <ListaVisitantes
+        recarga={recarga}
+        onCargando={setCargandoLista}
+        accionAdmin={
+          esAdmin ? (
+            <GYJButton
+              variant="outline"
+              icono={FiRefreshCw}
+              onClick={manejarRegistrado}
+              cargando={cargandoLista}
+            >
+              Actualizar
+            </GYJButton>
+          ) : null
+        }
+      />
 
       <ModalAgregarVisita
         show={modalAbierto}

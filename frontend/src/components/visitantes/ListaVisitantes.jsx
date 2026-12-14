@@ -43,7 +43,11 @@ const COLUMNAS_CSV = [
   "Registrado por",
 ];
 
-export default function ListaVisitantes({ recarga = 0 }) {
+export default function ListaVisitantes({
+  recarga = 0,
+  accionAdmin = null,
+  onCargando = null,
+}) {
   const { esAdmin } = useAuth();
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
   const [pagina, setPagina] = useState(1);
@@ -94,6 +98,10 @@ export default function ListaVisitantes({ recarga = 0 }) {
       window.clearTimeout(temporizador);
     };
   }, [filtros, pagina, version, recarga]);
+
+  useEffect(() => {
+    onCargando?.(cargando);
+  }, [cargando, onCargando]);
 
   const hayFiltros = Object.values(filtros).some(Boolean);
 
@@ -227,6 +235,7 @@ export default function ListaVisitantes({ recarga = 0 }) {
               ? "Cargando…"
               : `${resultado.total} ${resultado.total === 1 ? "registro" : "registros"}`}
           </span>
+          {accionAdmin}
           <GYJButton
             variant="outline"
             icono={FiDownload}
